@@ -16,7 +16,7 @@ interface Props {
 }
 
 /**
- * 달력 컨테이너 — 이달 목록의 일별 합계를 날짜 키 맵으로 바꿔 뷰에 넘긴다.
+ * 달력 컨테이너 — 이달 목록의 일별 합계(셀용 지출·수입, 주 합계용 예산 사용액)를 날짜 키 맵으로 바꿔 뷰에 넘긴다.
  * 리스트 그룹(`days`)과 같은 로컬 일 기준이라 ISO 를 다시 파싱하지 않는다.
  * @component
  */
@@ -28,7 +28,7 @@ export const HomeCalendar = ({ month, ...viewProps }: Props) => {
       Object.fromEntries(
         accountBookListGroupByDay.map((group) => [
           toIsoDate(month, group.days),
-          { expense: group.expenditureAmount, income: group.incomeAmount },
+          { expense: group.expenditureAmount, income: group.incomeAmount, spent: group.budgetSpentAmount },
         ]),
       ),
     [accountBookListGroupByDay, month],

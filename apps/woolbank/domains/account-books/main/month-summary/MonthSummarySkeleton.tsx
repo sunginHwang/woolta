@@ -1,7 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 import { SkeletonBar } from '@wds';
 
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+/** 실제 달력(HomeCalendarView)과 같은 월~일 순서 */
+const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
 const styles = stylex.create({
   summary: {

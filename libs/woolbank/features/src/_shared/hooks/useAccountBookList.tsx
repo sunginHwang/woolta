@@ -6,6 +6,7 @@ import { useAtomValue } from 'jotai';
 import groupBy from 'lodash-es/groupBy';
 import { useEffect } from 'react';
 import { selectedAccountBookDateAtom } from '../stores/accountbookDate';
+import { isBudgetSpending } from '../utils/budget';
 import {
   type AccountBook,
   getAccountBookListQueryKey,
@@ -71,7 +72,7 @@ export const useAccountBookList = () => {
 };
 
 /**
- * 가계부 리스트의 총합금액 구하기 (소비, 지출 )
+ * 가계부 리스트의 총합금액 구하기 (소비, 지출) — budgetSpentAmount 는 그중 주간 예산에 잡히는 지출만
  */
 function getDayAmountInfo(accountBookList: AccountBook[]) {
   return accountBookList.reduce(
@@ -81,9 +82,12 @@ function getDayAmountInfo(accountBookList: AccountBook[]) {
       } else {
         prev.expenditureAmount += item.amount;
       }
+      if (isBudgetSpending(item)) {
+        prev.budgetSpentAmount += item.amount;
+      }
       return prev;
     },
-    { incomeAmount: 0, expenditureAmount: 0 },
+    { incomeAmount: 0, expenditureAmount: 0, budgetSpentAmount: 0 },
   );
 }
 
@@ -91,12 +95,13 @@ function getAccountListGroupByDay(accountBookList: AccountBook[]) {
   const accountBookListGroupDays = groupBy(accountBookList, (item) => dayjs(item.registerDateTime).format('D'));
   return Object.entries(accountBookListGroupDays)
     .map(([days, accountBookList]) => {
-      const { incomeAmount, expenditureAmount } = getDayAmountInfo(accountBookList);
+      const { incomeAmount, expenditureAmount, budgetSpentAmount } = getDayAmountInfo(accountBookList);
 
       return {
         accountBookList,
         expenditureAmount,
         incomeAmount,
+        budgetSpentAmount,
         totalAmount: incomeAmount - expenditureAmount,
         days,
       };
