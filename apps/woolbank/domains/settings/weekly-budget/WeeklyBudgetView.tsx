@@ -169,6 +169,7 @@ export const WeeklyBudgetView = ({
       </main>
 
       <FixedBottomCTA
+        maxWidth='60rem'
         disabled={!canSave}
         loading={isSaving}
         note={isShareUser ? '공유 계정은 예산을 바꿀 수 없어요' : undefined}

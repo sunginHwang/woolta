@@ -35,6 +35,11 @@ export interface FixedBottomCTAProps {
    * @default 'fixed'
    */
   position?: 'fixed' | 'static';
+  /**
+   * 버튼 행의 최대 폭. 앱 레이아웃 컨테이너 폭과 맞춘다 (woolbank 는 60rem)
+   * @default '48rem'
+   */
+  maxWidth?: string;
   /** 외부에서 주입하는 StyleX 스타일 — 루트에 마지막으로 머지된다 */
   xstyle?: StyleXStyles;
 }
@@ -66,11 +71,14 @@ const styles = stylex.create({
   row: {
     display: 'flex',
     gap: '0.8rem',
-    maxWidth: '48rem',
     marginInline: 'auto',
   },
   primary: { flex: 1 },
   secondary: { flex: '0 0 auto', minWidth: '9.6rem' },
+});
+
+const dynamicStyles = stylex.create({
+  rowMaxWidth: (maxWidth: string) => ({ maxWidth }),
 });
 
 /**
@@ -92,11 +100,12 @@ export const FixedBottomCTA = ({
   onSecondaryClick,
   note,
   position = 'fixed',
+  maxWidth = '48rem',
   xstyle,
 }: FixedBottomCTAProps) => (
   <div {...stylex.props(styles.root, position === 'fixed' ? styles.fixed : styles.static, xstyle)}>
     {note && <p {...stylex.props(typographyStyles.small1Regular, styles.note)}>{note}</p>}
-    <div {...stylex.props(styles.row)}>
+    <div {...stylex.props(styles.row, dynamicStyles.rowMaxWidth(maxWidth))}>
       {secondaryLabel && (
         <Button type='button' variant='secondary' size='large' onClick={onSecondaryClick} xstyle={styles.secondary}>
           {secondaryLabel}

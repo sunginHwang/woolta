@@ -108,5 +108,5 @@ export const darkSemanticTokens: SemanticColorTokens = {
   finIncomeSubtle: '#232A52',
   finExpense: '#F5F5F5',
 
-  borderFocus: '#F5F5F5',
+  borderFocus: '#8F8F8F',
 };

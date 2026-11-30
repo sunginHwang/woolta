@@ -322,6 +322,7 @@ export const AccountBookForm = ({ accountBookForm, submitForm, removeAccountBook
       </main>
       {!isShareUser && (
         <FixedBottomCTA
+          maxWidth='60rem'
           disabled={!isActiveSubmit}
           onClick={handleSubmitClick}
           secondaryLabel={isUpdateForm ? undefined : '삭제'}

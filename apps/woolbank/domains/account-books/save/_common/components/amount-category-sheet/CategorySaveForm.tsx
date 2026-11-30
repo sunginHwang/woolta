@@ -140,6 +140,7 @@ export const CategorySaveForm = ({ type, onClose, isLoading, saveAccountBookCate
         </section>
       </div>
       <FixedBottomCTA
+        maxWidth='60rem'
         loading={isLoading}
         disabled={categoryName.length === 0 || iconId === ''}
         onClick={onAddCategoryClick}
