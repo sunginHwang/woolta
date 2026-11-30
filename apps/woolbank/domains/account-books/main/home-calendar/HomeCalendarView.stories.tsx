@@ -52,12 +52,19 @@ export const 접힘: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    // 선택한 주 한 줄만
+    // 주는 월~일 — 상단 주간 예산 카드와 같은 기준
+    const headers = canvas.getAllByRole('columnheader');
+    await expect(headers[0]).toHaveTextContent('월');
+    await expect(headers[6]).toHaveTextContent('일');
+    // 선택한 주 한 줄만 — 11/6(금)이 속한 11/2(월)~11/8(일)
     await expect(canvas.getAllByRole('gridcell')).toHaveLength(7);
+    await expect(canvas.getByRole('gridcell', { name: '11월 2일' })).toBeInTheDocument();
+    await expect(canvas.getByRole('gridcell', { name: '11월 8일' })).toBeInTheDocument();
     await expect(canvas.getByText('−1.2만')).toBeInTheDocument();
     await expect(canvas.getByText('+26.4만')).toBeInTheDocument();
-    // 접힌 상태에는 주차 합계가 없다
-    await expect(canvas.queryByText('1주차')).not.toBeInTheDocument();
+    // 접힌 상태에는 주차 합계가 없다 — 보이는 주(2주차)엔 그리지 않고, 접힌 주들의 합계는 aria-hidden 이라 접근 트리에 없다
+    await expect(canvas.queryByText('2주차')).not.toBeInTheDocument();
+    await expect(canvas.queryAllByRole('note')).toHaveLength(0);
   },
 };
 
@@ -67,7 +74,11 @@ export const 펼침: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getAllByRole('gridcell').length).toBeGreaterThan(7);
+    // 월요일 시작 6행 중 지출이 있는 1·2·3주차에만 합계 행
+    await expect(canvas.getAllByRole('note')).toHaveLength(3);
     await expect(canvas.getByText('1주차')).toBeInTheDocument();
+    // 1주차는 10/26(월)~11/1(일) — 11/1(일)만 이달이라 그날 지출만 합산된다 (일~토였다면 11/1~7 합계)
+    await expect(canvas.getByText('−4,703,505원')).toBeInTheDocument();
     // 수입이 있는 주는 "수입 · 지출" 라벨이 함께, 없는 주는 금액만
     await expect(canvas.getByText('+264,000원')).toBeInTheDocument();
     await expect(canvas.getByText('−54,000원')).toBeInTheDocument();

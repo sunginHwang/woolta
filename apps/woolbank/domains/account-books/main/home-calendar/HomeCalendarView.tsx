@@ -40,6 +40,7 @@ const sumWeek = (week: WeekCalendarWeek, dayAmounts: DayAmountMap) =>
 
 /**
  * 가계부 홈 달력 — wds WeekCalendar 에 일별 금액 축약과 주 합계 행을 붙인 뷰.
+ * 주는 월~일로 자른다 — 위 주간 예산 카드(서버가 월~일로 집계)와 같은 주 기준이어야 수치가 맞물린다.
  * 데이터는 props 로 받아 스토리에서 고정할 수 있다.
  * @component
  */
@@ -57,6 +58,7 @@ export const HomeCalendarView = ({
     selectedDate={selectedDate}
     today={today}
     expanded={expanded}
+    weekStartsOn={1}
     onExpandedChange={onExpandedChange}
     onSelectDate={onSelectDate}
     renderDayMeta={(date, { isOutsideMonth }) => (isOutsideMonth ? null : <DayMeta {...dayAmounts[date]} />)}
