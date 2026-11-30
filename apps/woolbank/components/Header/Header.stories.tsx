@@ -18,3 +18,5 @@ export const 서브_헤더: Story = {
   parameters: {},
   render: () => <Header.Sub title='서브헤더' />,
 };
+
+export const 서브_헤더_다크: Story = { ...서브_헤더, globals: { theme: 'dark' } };

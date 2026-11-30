@@ -1,9 +1,10 @@
 'use client';
 
 import { type DehydratedState, HydrationBoundary } from '@tanstack/react-query';
+import { Header } from '@wds';
 import dayjs from 'dayjs';
 import type { NextPage } from 'next';
-import { Header } from '../../../components/Header/Header';
+import { useRouter } from 'next/navigation';
 import { type AccountBookDetail, useAccountBookDetail } from './_common/hooks/useAccountBookDetail';
 import { useAccountBookSaveRouterProps } from './_common/hooks/useAccountBookSaveRouterProps';
 import {
@@ -16,13 +17,14 @@ interface Props {
   dehydratedState?: DehydratedState;
 }
 export const AccountBookSavePage: NextPage<Props> = ({ dehydratedState }) => {
+  const router = useRouter();
   const { account_book_id, initial_date } = useAccountBookSaveRouterProps();
   const { accountBookDetail, upsertAccountBook, removeAccountBook } = useAccountBookDetail(account_book_id);
   const accountBookForm = getAccountBookFrom(accountBookDetail) ?? getInitialForm(initial_date);
 
   return (
     <HydrationBoundary state={dehydratedState}>
-      <Header.Sub title={accountBookDetail ? accountBookDetail.title : '거래 내역 추가'} />
+      <Header.Sub title={accountBookDetail ? accountBookDetail.title : '거래 내역 추가'} onBackClick={router.back} />
       <AccountBookForm
         accountBookForm={accountBookForm}
         submitForm={upsertAccountBook}

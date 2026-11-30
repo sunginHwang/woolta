@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { Text } from '@wds';
+import { colorVars } from '@wds/tokens.stylex';
 import { useCallback } from 'react';
 import { IconCloseCircle } from '../../atom/Icon';
 import { DefaultBottomSheet } from '../DefaultBottomSheet';
@@ -33,11 +34,11 @@ export const AmountSheet = ({ title, visible, currentAmount, onChange, oncloseMo
   return (
     <DefaultBottomSheet title={title} visible={visible} oncloseModal={oncloseModal}>
       <div {...stylex.props(styles.amountDisplay)}>
-        <Text variant='title1Medium' color='black' as='p'>
+        <Text variant='title1Medium' color='textPrimary' as='p'>
           <AmountDisplayText amount={amount} placeholder='0원' />
         </Text>
         <i onClick={initAmount}>
-          <IconCloseCircle width={20} height={20} fill='#F0F0F0' />
+          <IconCloseCircle width={20} height={20} fill={colorVars['--color-fillMuted']} />
         </i>
       </div>
       <AmountForm

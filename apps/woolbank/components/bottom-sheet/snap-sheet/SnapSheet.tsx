@@ -1,6 +1,7 @@
 'use client';
 
 import * as stylex from '@stylexjs/stylex';
+import { colorVars } from '@wds/tokens.stylex';
 import { type PropsWithChildren, type ReactNode, useEffect } from 'react';
 import Sheet from 'react-modal-sheet';
 
@@ -44,7 +45,8 @@ export const SnapSheet = ({ isOpen = false, snapPhase = 1, useDeem = true, heade
       snapPoints={[MAX_Y, 600, 400, 300, 100, 0]}
       initialSnap={snapPhase}
     >
-      <Sheet.Container>
+      {/* react-modal-sheet 의 기본 컨테이너 배경은 흰색 고정이라 토큰으로 덮는다 */}
+      <Sheet.Container style={{ backgroundColor: colorVars['--color-bgSurface'] }}>
         {header || <Sheet.Header />}
         <Sheet.Content>{children}</Sheet.Content>
       </Sheet.Container>
@@ -61,7 +63,7 @@ const styles = stylex.create({
     left: 0,
     width: '100%',
     height: '100%',
-    backgroundColor: 'rgba(51, 51, 51, 0.5)',
+    backgroundColor: colorVars['--color-bgOverlay'],
     touchAction: 'none',
     opacity: 1,
   },

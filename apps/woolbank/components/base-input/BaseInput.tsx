@@ -114,7 +114,7 @@ export const BaseInput = forwardRef<HTMLInputElement, Props>(
           {...stylex.props(styles.container)}
         >
           {label && (
-            <Text variant='small1Regular' color={focus ? 'orangePrimary' : 'gray600'} as='label' mb={8}>
+            <Text variant='small1Regular' color={focus ? 'interactivePrimaryText' : 'textSecondary'} as='label' mb={8}>
               {label}
             </Text>
           )}
@@ -142,7 +142,7 @@ export const BaseInput = forwardRef<HTMLInputElement, Props>(
               data-type={dataType === '' ? name : dataType}
               {...stylex.props(styles.clearIcon)}
             >
-              <IconCloseCircle width={24} height={28} fill='#958d9e' />
+              <IconCloseCircle width={24} height={28} fill={colorVars['--color-textTertiary']} />
             </i>
           )}
         </div>
@@ -167,16 +167,17 @@ const styles = stylex.create({
   input: {
     borderWidth: '0.1rem',
     borderStyle: 'solid',
-    borderColor: colorVars['--color-gray150'],
-    backgroundColor: colorVars['--color-gray150'],
+    borderColor: colorVars['--color-fillSubtle'],
+    backgroundColor: colorVars['--color-fillSubtle'],
     borderRadius: '0.8rem',
     paddingBlock: 0,
     paddingInline: '1rem',
     height: '4rem',
-    color: '#27173e',
+    color: colorVars['--color-textPrimary'],
+    '::placeholder': { color: colorVars['--color-textTertiary'] },
   },
   inputFocus: {
-    backgroundColor: '#F5EFF4',
+    borderColor: colorVars['--color-borderFocus'],
   },
   clearIcon: {
     cursor: 'pointer',
@@ -189,6 +190,6 @@ const styles = stylex.create({
   },
   valueLength: {
     fontSize: '1.2rem',
-    color: colorVars['--color-gray500'],
+    color: colorVars['--color-textTertiary'],
   },
 });

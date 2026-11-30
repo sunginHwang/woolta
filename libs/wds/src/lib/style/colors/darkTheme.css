@@ -8,6 +8,8 @@
  */
 
 :root[data-theme="dark"] {
+  /* 브라우저 기본 폼 컨트롤(input·textarea·select·스크롤바)도 다크로 그리게 한다 — 배경을 지정하지 않은 입력이 흰 박스로 남지 않는다 */
+  color-scheme: dark;
   --color-white: #1e1e1e;
   --color-black: #f5f5f5;
   --color-orangePrimary: #ff6b6b;
@@ -71,4 +73,22 @@
   --shadow-popover: 0 0.4rem 1.6rem rgba(0, 0, 0, 0.56), 0 0 0 0.1rem rgba(255, 255, 255, 0.1);
   --shadow-card: 0 0 0 0.1rem rgba(255, 255, 255, 0.08);
   --shadow-nav: 0 0 0 0.1rem rgba(255, 255, 255, 0.08);
+
+  /*
+   * 숫자 회색 팔레트의 다크 근사치 — 아직 시맨틱 토큰으로 옮기지 않은 옛 화면(통계·마이페이지·버킷리스트)용 안전망.
+   * 밝기 순서를 뒤집어 "연한 배경"은 어둡게, "진한 글자"는 밝게 간다. 새 코드는 쓰지 말고 시맨틱 토큰을 쓴다.
+   */
+  --color-gray050: #1a1a1a;
+  --color-gray100: #242424;
+  --color-gray150: #2a2a2a;
+  --color-gray200: #333333;
+  --color-gray300: #3a3a3a;
+  --color-gray400: #4a4a4a;
+  --color-gray500: #787878;
+  --color-gray600: #a0a0a0;
+  --color-gray650: #a8a8a8;
+  --color-gray700: #c0c0c0;
+  --color-gray800: #d6d6d6;
+  --color-gray900: #f0f0f0;
+  --color-gray950: #f5f5f5;
 }

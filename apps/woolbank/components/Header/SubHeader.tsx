@@ -50,10 +50,10 @@ const SubHeader: FC<Props> = ({
       <div {...stylex.props(styles.inner, useSkeleton && styles.innerSkeleton)}>
         {useBackButton && (
           <div {...stylex.props(styles.sideLeft)} onClick={handleBackClick}>
-            <IconChevronLeft width={26} height={26} fill={iconColor ?? '#E62F71'} />
+            <IconChevronLeft width={26} height={26} fill={iconColor ?? colorVars['--color-textPrimary']} />
           </div>
         )}
-        <Text variant='title4Bold' color='black' data-cy='title' as='p' alignment='center' xstyle={styles.title}>
+        <Text variant='title4Bold' color='textPrimary' data-cy='title' as='p' alignment='center' xstyle={styles.title}>
           {title}
         </Text>
         <div {...stylex.props(styles.sideRight)}>{right}</div>
@@ -78,10 +78,10 @@ const styles = stylex.create({
   inner: {
     paddingBlock: 0,
     paddingInline: '1.6rem',
-    backgroundColor: colorVars['--color-white'],
+    backgroundColor: colorVars['--color-bgSurface'],
     borderBottomWidth: '0.1rem',
     borderBottomStyle: 'solid',
-    borderBottomColor: '#dcdce9',
+    borderBottomColor: colorVars['--color-borderSubtle'],
     height: layoutConsts.headerHeight,
     display: 'flex',
     alignItems: 'center',

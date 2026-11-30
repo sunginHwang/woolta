@@ -23,13 +23,13 @@ interface Props extends PropsWithChildren {
  * 페이지 헤더 영역
  * @component
  */
-const _Header = ({ title, right, bgColor = '#FFFFFF' }: Props) => {
+const _Header = ({ title, right, bgColor = colorVars['--color-bgSurface'] }: Props) => {
   const isTextTitle = typeof title === 'string';
   return (
     <header {...stylex.props(styles.container)}>
       <div {...stylex.props(styles.inner, dynamicStyles.bgColor(bgColor))}>
         {isTextTitle && (
-          <Text variant='title4Bold' color='grayPrimary' data-cy='title'>
+          <Text variant='title4Bold' color='textPrimary' data-cy='title'>
             {title}
           </Text>
         )}
@@ -62,7 +62,7 @@ const styles = stylex.create({
   },
   rightHeader: {
     paddingTop: '0.4rem',
-    color: colorVars['--color-graySecondary'],
+    color: colorVars['--color-textSecondary'],
   },
 });
 

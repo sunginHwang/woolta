@@ -90,7 +90,7 @@ export const TimePicker = ({ time, onChangeTime }: Props) => {
 const styles = stylex.create({
   amPmItem: {
     display: 'block',
-    color: colorVars['--color-gray150'],
+    color: colorVars['--color-textTertiary'],
     fontWeight: 400,
     fontSize: '1.6rem',
   },
@@ -98,7 +98,7 @@ const styles = stylex.create({
     marginBottom: '1.5rem',
   },
   amPmItemActive: {
-    color: colorVars['--color-black'],
+    color: colorVars['--color-textPrimary'],
     fontWeight: 700,
     fontSize: '2rem',
   },
@@ -123,7 +123,7 @@ const styles = stylex.create({
     marginLeft: '5.5rem',
     marginRight: 0,
     fontSize: '1.4rem',
-    color: colorVars['--color-orangePrimary'],
+    color: colorVars['--color-statusError'],
   },
   amPm: {
     display: 'flex',
@@ -132,6 +132,7 @@ const styles = stylex.create({
     marginRight: '4rem',
   },
   timeSeparator: {
+    color: colorVars['--color-textPrimary'],
     fontSize: '3.6rem',
     marginBlock: '1rem',
     marginInline: 0,
@@ -146,11 +147,12 @@ const styles = stylex.create({
     borderWidth: 0,
     borderBottomWidth: '0.1rem',
     borderBottomStyle: 'solid',
-    borderBottomColor: colorVars['--color-gray200'],
+    borderBottomColor: colorVars['--color-borderDefault'],
+    backgroundColor: 'transparent',
     fontSize: '3.4rem',
     width: '8rem',
     textAlign: 'center',
     fontWeight: 'bold',
-    color: colorVars['--color-black'],
+    color: colorVars['--color-textPrimary'],
   },
 });

@@ -186,7 +186,7 @@ const styles = stylex.create({
     width: '100%',
     textAlign: 'center',
     flex: 1,
-    color: colorVars['--color-black'],
+    color: colorVars['--color-textPrimary'],
     height: '83%',
   },
   inputTd: {
@@ -195,7 +195,7 @@ const styles = stylex.create({
     paddingInline: 0,
     ':active': {
       borderRadius: '1.6rem',
-      backgroundColor: colorVars['--color-gray150'],
+      backgroundColor: colorVars['--color-fillSubtle'],
     },
   },
   inputTdSmall: {

@@ -42,7 +42,7 @@ const styles = stylex.create({
     top: 0,
     left: 0,
     zIndex: zIndexConsts.modalDeem,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: colorVars['--color-bgOverlay'],
   },
   deemVisible: {
     visibility: 'visible',

@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { colorVars } from '@wds/tokens.stylex';
+import { colorVars, shadowVars } from '@wds/tokens.stylex';
 import Calendar from 'react-calendar';
 import Deem from '../../atom/Deem';
 import type { CalendarValue } from '../calendarValue';
@@ -20,10 +20,10 @@ const styles = stylex.create({
     borderTopLeftRadius: '2rem',
     borderTopRightRadius: '2rem',
     textAlign: 'center',
-    backgroundColor: colorVars['--color-white'],
+    backgroundColor: colorVars['--color-bgSurface'],
     // zIndexConsts.modalDeem(500) + 1 — defineConsts 는 문자열이라 산술이 불가해 직접 적는다
     zIndex: 501,
-    boxShadow: '0.1rem 0.3rem 1rem 0.2rem rgba(0, 0, 0, 0.2)',
+    boxShadow: shadowVars['--shadow-overlay'],
     // 원본은 constant()/env() 두 줄 폴백이었으나 StyleX 는 중복 선언을 표현할 수 없다
     paddingBottom: 'env(safe-area-inset-bottom)',
   },

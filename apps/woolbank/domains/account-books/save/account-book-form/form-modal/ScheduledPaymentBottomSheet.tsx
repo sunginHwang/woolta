@@ -1,29 +1,16 @@
+'use client';
+
 import * as stylex from '@stylexjs/stylex';
-import { Button } from '@wds';
+import { BottomSheet, Button, SegmentedControl, TextInput } from '@wds';
 import { type ChangeEvent, useEffect, useState } from 'react';
-import { BaseInput } from '../../../../../components/base-input/BaseInput';
-import { BottomSheet } from '../../../../../components/bottom-sheet/BottomSheet';
-import { ToggleTab } from '../../../../../components/toggle-tab/ToggleTab';
 import type { ScheduledPaymentType } from '../_common/hooks/useAccountBookForm';
 
-const TAB_LIST = [
-  {
-    type: 'REPEAT',
-    name: '반복',
-  },
-  {
-    type: 'INSTALLMENT',
-    name: '할부',
-  },
+const TYPE_ITEMS = [
+  { value: 'REPEAT', label: '반복' },
+  { value: 'INSTALLMENT', label: '할부' },
 ];
 
-const VALUE_INFO_MAPPER: Record<
-  ScheduledPaymentType,
-  {
-    label: string;
-    placeholder: string;
-  }
-> = {
+const VALUE_INFO_MAPPER: Record<ScheduledPaymentType, { label: string; placeholder: string }> = {
   REPEAT: {
     label: '매월 지출일',
     placeholder: '매 월 지출되는 일자를 입력해주세요.',
@@ -51,120 +38,133 @@ const styles = stylex.create({
   content: {
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingBlock: 0,
-    paddingInline: '1.6rem',
     gap: '2rem',
+    // wds BottomSheet 본문은 좌우 여백이 없다 — 헤더와 같은 2rem 으로 맞춘다
+    paddingInline: '2rem',
   },
   inputGroup: {
     width: '100%',
-    marginBottom: '2rem',
     display: 'flex',
     flexDirection: 'column',
-    gap: '0.8rem',
+    gap: '1.6rem',
   },
 });
 
+/**
+ * 반복/할부 설정 시트 — 매월 지출일(1~31)과 할부 개월 수를 받는다.
+ * @component
+ */
 export const ScheduledPaymentBottomSheet = ({
-  is_open,
+  is_open = false,
   scheduledPaymentDay,
   scheduledPaymentType,
   installmentMonth,
   setSaveScheduledPayments,
   onCloseModal,
 }: Props) => {
-  const [scheduled_payments_type_state, setScheduledPaymentsTypeState] = useState<ScheduledPaymentType>('REPEAT');
-  const [schedule_payment_value_state, setSchedulePaymentValue] = useState<'' | number>('');
+  const [scheduledPaymentsTypeState, setScheduledPaymentsTypeState] = useState<ScheduledPaymentType>('REPEAT');
+  const [schedulePaymentValueState, setSchedulePaymentValue] = useState<'' | number>('');
   const [installmentMonthState, setInstallmentMonthState] = useState<'' | number>('');
 
   useEffect(() => {
     if (scheduledPaymentDay) {
       setSchedulePaymentValue(scheduledPaymentDay);
     }
-  }, [scheduledPaymentDay, setScheduledPaymentsTypeState]);
+  }, [scheduledPaymentDay]);
 
   useEffect(() => {
     if (scheduledPaymentType) {
       setScheduledPaymentsTypeState(scheduledPaymentType);
     }
-  }, [scheduledPaymentType, setSchedulePaymentValue]);
+  }, [scheduledPaymentType]);
+
+  useEffect(() => {
+    if (installmentMonth) {
+      setInstallmentMonthState(installmentMonth);
+    }
+  }, [installmentMonth]);
+
+  const toNumberOrEmpty = (value: string): '' | number => {
+    if (value === '') {
+      return '';
+    }
+    const number = Number(value);
+
+    return Number.isNaN(number) ? '' : number;
+  };
 
   const handleSchedulePaymentValueChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const isNumber = !isNaN(Number(e.target.value));
-
-    if (isNumber) {
-      setSchedulePaymentValue(Number(e.target.value));
-    }
+    setSchedulePaymentValue(toNumberOrEmpty(e.target.value));
   };
 
   const handleInstallmentMonthChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const isNumber = !isNaN(Number(e.target.value));
-
-    if (isNumber) {
-      setInstallmentMonthState(Number(e.target.value));
-    }
+    setInstallmentMonthState(toNumberOrEmpty(e.target.value));
   };
 
+  const handleTypeChange = (value: string) => {
+    setSchedulePaymentValue('');
+    setInstallmentMonthState('');
+    setScheduledPaymentsTypeState(value as ScheduledPaymentType);
+  };
+
+  const { placeholder, label } = VALUE_INFO_MAPPER[scheduledPaymentsTypeState];
+  const isValidInstallment =
+    scheduledPaymentsTypeState === 'INSTALLMENT' &&
+    !!schedulePaymentValueState &&
+    schedulePaymentValueState > 0 &&
+    !!installmentMonthState &&
+    installmentMonthState > 0 &&
+    installmentMonthState <= 31;
+  const isValidRepeat =
+    scheduledPaymentsTypeState === 'REPEAT' &&
+    !!schedulePaymentValueState &&
+    schedulePaymentValueState > 0 &&
+    schedulePaymentValueState <= 31;
+  const isEnableFormStatus = isValidInstallment || isValidRepeat;
+
   const handleSaveClick = () => {
-    if (schedule_payment_value_state && is_enable_form_status) {
+    if (schedulePaymentValueState && isEnableFormStatus) {
       setSaveScheduledPayments?.({
-        scheduledPaymentDay: schedule_payment_value_state,
-        scheduledPaymentType: scheduled_payments_type_state,
+        scheduledPaymentDay: schedulePaymentValueState,
+        scheduledPaymentType: scheduledPaymentsTypeState,
         installmentMonth: Number(installmentMonthState),
       });
     }
   };
 
-  const { placeholder, label } = VALUE_INFO_MAPPER[scheduled_payments_type_state];
-  const is_valid_installment =
-    scheduled_payments_type_state === 'INSTALLMENT' &&
-    !!schedule_payment_value_state &&
-    schedule_payment_value_state > 0 &&
-    !!installmentMonthState &&
-    installmentMonthState > 0 &&
-    installmentMonthState <= 31;
-  const is_valid_repeat =
-    scheduled_payments_type_state === 'REPEAT' &&
-    !!schedule_payment_value_state &&
-    schedule_payment_value_state > 0 &&
-    schedule_payment_value_state <= 31;
-
-  const is_enable_form_status = is_valid_installment || is_valid_repeat;
-
   return (
-    <BottomSheet visible={is_open} oncloseModal={onCloseModal} title='반복/할부'>
+    <BottomSheet open={is_open} onClose={() => onCloseModal?.()} title='반복/할부'>
       <div {...stylex.props(styles.content)}>
-        <ToggleTab
-          tabs={TAB_LIST}
-          value={scheduled_payments_type_state}
-          onChangeTab={(tab) => {
-            setSchedulePaymentValue('');
-            setInstallmentMonthState('');
-            setScheduledPaymentsTypeState(tab.type as ScheduledPaymentType);
-          }}
+        <SegmentedControl
+          aria-label='반복/할부 종류'
+          items={TYPE_ITEMS}
+          value={scheduledPaymentsTypeState}
+          fill
+          onChange={handleTypeChange}
         />
         <div {...stylex.props(styles.inputGroup)}>
-          <BaseInput
+          <TextInput
             type='number'
-            onChange={handleSchedulePaymentValueChange}
-            value={schedule_payment_value_state}
-            placeholder={placeholder}
-            isShowCloseBtn={false}
             label={label}
+            placeholder={placeholder}
+            suffix='일'
+            clearable={false}
+            value={schedulePaymentValueState}
+            onChange={handleSchedulePaymentValueChange}
           />
-          {scheduled_payments_type_state === 'INSTALLMENT' && (
-            <BaseInput
+          {scheduledPaymentsTypeState === 'INSTALLMENT' && (
+            <TextInput
               type='number'
-              onChange={handleInstallmentMonthChange}
-              value={installmentMonthState}
-              placeholder='할부 개월 수를 입력해주세요.'
-              isShowCloseBtn={false}
               label='할부 개월 수'
+              placeholder='할부 개월 수를 입력해주세요.'
+              suffix='개월'
+              clearable={false}
+              value={installmentMonthState}
+              onChange={handleInstallmentMonthChange}
             />
           )}
         </div>
-        <Button disabled={!is_enable_form_status} fill onClick={handleSaveClick}>
+        <Button size='large' fill disabled={!isEnableFormStatus} onClick={handleSaveClick}>
           저장
         </Button>
       </div>

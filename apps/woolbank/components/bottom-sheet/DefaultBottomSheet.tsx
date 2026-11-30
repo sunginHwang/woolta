@@ -1,6 +1,6 @@
 import { usePreventScroll } from '@common';
 import * as stylex from '@stylexjs/stylex';
-import { colorVars } from '@wds/tokens.stylex';
+import { colorVars, shadowVars } from '@wds/tokens.stylex';
 import { AnimatePresence, motion } from 'motion/react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import Deem from '../atom/Deem';
@@ -41,7 +41,7 @@ export const DefaultBottomSheet = ({
                 <p {...stylex.props(styles.headerTitle)}>{title}</p>
                 {showCloseBtn && (
                   <i onClick={() => oncloseModal?.()}>
-                    <IconClose width={24} height={30} fill='#6D6D6D' />
+                    <IconClose width={24} height={30} fill={colorVars['--color-textSecondary']} />
                   </i>
                 )}
               </div>
@@ -75,7 +75,7 @@ const styles = stylex.create({
   },
   headerTitle: {
     fontWeight: 500,
-    color: colorVars['--color-gray800'],
+    color: colorVars['--color-textPrimary'],
   },
   // 시트는 뷰포트의 85% 까지만 자라고, 넘치는 목록은 content 안에서 스크롤한다.
   // 상한이 없으면 항목이 많은 메뉴(월 선택 60개 등)가 화면 위로 넘어가고,
@@ -97,9 +97,9 @@ const styles = stylex.create({
     borderTopLeftRadius: '2rem',
     borderTopRightRadius: '2rem',
     textAlign: 'center',
-    backgroundColor: colorVars['--color-white'],
+    backgroundColor: colorVars['--color-bgSurface'],
     zIndex: '501',
-    boxShadow: '0.1rem 0.3rem 1rem 0.2rem rgba(0, 0, 0, 0.2)',
+    boxShadow: shadowVars['--shadow-overlay'],
     bottom: 0,
   },
 });

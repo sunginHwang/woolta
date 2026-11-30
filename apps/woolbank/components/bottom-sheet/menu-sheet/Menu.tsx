@@ -21,7 +21,7 @@ export const Menu = ({ menu, isActive, onMenuSelect }: Props) => {
 
   return (
     <li key={menu.type} onClick={onClick} {...stylex.props(styles.menu, isActive && styles.menuActive)}>
-      <Text variant='title4Medium' color='gray700' alignment='left'>
+      <Text variant='title4Medium' color='textPrimary' alignment='left'>
         {menu.value}
       </Text>
     </li>
@@ -32,7 +32,7 @@ const styles = stylex.create({
   menu: {
     paddingBlock: '1.4rem',
     paddingInline: '1.4rem',
-    backgroundColor: colorVars['--color-white'],
+    backgroundColor: colorVars['--color-bgSurface'],
     borderRadius: '0.8rem',
     marginBottom: {
       default: 0,
@@ -40,6 +40,6 @@ const styles = stylex.create({
     },
   },
   menuActive: {
-    backgroundColor: colorVars['--color-gray200'],
+    backgroundColor: colorVars['--color-fillSubtle'],
   },
 });

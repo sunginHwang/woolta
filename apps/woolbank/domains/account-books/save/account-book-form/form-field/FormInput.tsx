@@ -2,7 +2,7 @@
 
 import { mergeRefs } from '@common';
 import * as stylex from '@stylexjs/stylex';
-import { colors } from '@wds';
+import { IconChevronRight, IconCloseCircle } from '@wds';
 import { colorVars } from '@wds/tokens.stylex';
 import {
   type ChangeEvent,
@@ -13,8 +13,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { IconCloseCircle } from '../../../../../components/atom/Icon';
-import { IconChevronRight } from '../../../../../components/atom/Icon/ChevronRight';
 
 interface Props
   extends Omit<
@@ -47,35 +45,47 @@ const styles = stylex.create({
     marginBlock: '1rem',
     marginInline: 0,
   },
+  // 네이티브 input 은 UA 색(흰 배경·검정 글자)을 따로 가지므로 배경·글자색을 토큰으로 못 박는다
   input: {
+    fontFamily: 'inherit',
     fontSize: '15px',
     lineHeight: '21px',
     fontWeight: 400,
     borderStyle: 'none',
     height: '4rem',
-    color: colorVars['--color-gray900'],
+    paddingInline: 0,
+    paddingRight: '2.4rem',
+    backgroundColor: 'transparent',
+    color: colorVars['--color-textPrimary'],
+    outline: 'none',
     '::placeholder': {
       fontSize: '15px',
       lineHeight: '21px',
       fontWeight: 400,
-      color: colorVars['--color-gray500'],
+      color: colorVars['--color-textTertiary'],
+    },
+    ':disabled': {
+      color: colorVars['--color-textDisabled'],
     },
   },
   icon: {
     cursor: 'pointer',
+    display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'absolute',
     right: 0,
-    bottom: '1.3rem',
+    bottom: '1.2rem',
     width: '1.6rem',
     height: '1.6rem',
-  },
-  trash: {
-    opacity: 0.5,
+    color: colorVars['--color-textTertiary'],
   },
 });
 
+/**
+ * 작성 폼의 한 줄 입력(지출처 등). 포커스 중 값이 있으면 지우기, 아니면 › 를 오른쪽에 보인다.
+ * @component
+ */
 export const FormInput = forwardRef<HTMLInputElement, Props>(
   (
     {
@@ -104,24 +114,24 @@ export const FormInput = forwardRef<HTMLInputElement, Props>(
 
     const handleFocus = useCallback(() => {
       setFocus(true);
-      onFocusIn && onFocusIn();
+      onFocusIn?.();
     }, [onFocusIn]);
 
     const handleBlur = useCallback(() => {
       setFocus(false);
-      inputRef.current && inputRef.current.blur();
-      onFocusOut && onFocusOut();
+      inputRef.current?.blur();
+      onFocusOut?.();
     }, [onFocusOut]);
 
     const handleInputClear = (e: React.MouseEvent<HTMLLIElement>) => {
-      onClear && onClear(e);
+      onClear?.(e);
       e.stopPropagation();
     };
 
     const handleKeyUp = (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter') {
         handleBlur();
-        onKeyPressEnter && onKeyPressEnter();
+        onKeyPressEnter?.();
       }
 
       onKeyUp?.(e);
@@ -155,15 +165,16 @@ export const FormInput = forwardRef<HTMLInputElement, Props>(
         />
         {isExistInputValue ? (
           <i
-            {...stylex.props(styles.icon, styles.trash)}
+            {...stylex.props(styles.icon)}
             onClick={handleInputClear}
             data-type={dataType === '' ? name : dataType}
+            aria-hidden='true'
           >
-            <IconCloseCircle width={16} height={16} fill='#958d9e' />
+            <IconCloseCircle size={16} />
           </i>
         ) : (
-          <i {...stylex.props(styles.icon)}>
-            <IconChevronRight width={16} height={16} fill={colors.gray600} />
+          <i {...stylex.props(styles.icon)} aria-hidden='true'>
+            <IconChevronRight size={16} />
           </i>
         )}
       </div>

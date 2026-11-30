@@ -53,3 +53,5 @@ export const Label_길이설명_둘다_없음: Story = {
   },
   parameters: {},
 };
+
+export const 다크: Story = { ...컨펌_기본, globals: { theme: 'dark' } };

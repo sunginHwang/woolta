@@ -172,31 +172,31 @@ const styles = stylex.create({
   tab: {
     width: '100%',
     fontWeight: 'bold',
-    color: colorVars['--color-gray150'],
+    color: colorVars['--color-textTertiary'],
   },
   tabActive: {
-    color: colorVars['--color-grayPrimary'],
+    color: colorVars['--color-textPrimary'],
   },
   listTab: {
     marginRight: '2.5rem',
     fontWeight: 800,
-    color: colorVars['--color-gray600'],
+    color: colorVars['--color-textSecondary'],
   },
   listTabActive: {
-    color: colorVars['--color-gray800'],
+    color: colorVars['--color-textPrimary'],
   },
   tabOutline: {
     width: '100%',
     borderWidth: '0.1rem',
     borderStyle: 'solid',
-    borderColor: colorVars['--color-gray300'],
-    backgroundColor: colorVars['--color-white'],
-    color: colorVars['--color-gray600'],
+    borderColor: colorVars['--color-borderDefault'],
+    backgroundColor: colorVars['--color-bgSurface'],
+    color: colorVars['--color-textSecondary'],
   },
   tabOutlineActive: {
-    borderColor: colorVars['--color-orangePrimary'],
-    backgroundColor: colorVars['--color-orangePrimary'],
-    color: colorVars['--color-white'],
+    borderColor: colorVars['--color-interactivePrimary'],
+    backgroundColor: colorVars['--color-interactivePrimary'],
+    color: colorVars['--color-textInverse'],
   },
   tabOutlineFirst: {
     borderBottomLeftRadius: '1.3rem',
@@ -213,6 +213,6 @@ const styles = stylex.create({
     transitionProperty: 'all',
     transitionDuration: '300ms',
     transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
-    backgroundColor: colorVars['--color-orangePrimary'],
+    backgroundColor: colorVars['--color-interactivePrimary'],
   },
 });

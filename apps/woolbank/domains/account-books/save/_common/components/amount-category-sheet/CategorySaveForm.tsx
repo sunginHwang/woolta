@@ -1,20 +1,18 @@
+'use client';
+
 import { useInput } from '@common';
 import * as stylex from '@stylexjs/stylex';
-import { Text } from '@wds';
+import { FixedBottomCTA, Header, SegmentedControl, Text, TextInput } from '@wds';
 import { colorVars, zIndexConsts } from '@wds/tokens.stylex';
 import { useState } from 'react';
-import { BaseInput } from '../../../../../../components/base-input/BaseInput';
-import { BottomFloatingButton } from '../../../../../../components/bottom-floating-button/BottomFloatingButton';
-import { Header } from '../../../../../../components/Header/Header';
-import { ToggleTab, type ToggleTabItem } from '../../../../../../components/toggle-tab/ToggleTab';
 import { useToast } from '../../../../../../hooks/useToast';
 import getCategoryMsg, { type AccountBookCategoryType } from '../../../../../../utils/account-books';
 import type { SaveAccountBookCategoryForm } from '../../hooks/useAccountBookCategories';
 import { useAccountBookCategoryImages } from '../../hooks/useAccountBookCategoryImages';
 
-const TAB_LIST: ToggleTabItem[] = [
-  { type: 'ok', name: '포함' },
-  { type: 'none', name: '불포함' },
+const STATISTIC_ITEMS = [
+  { value: 'ok', label: '포함' },
+  { value: 'none', label: '불포함' },
 ];
 
 interface Props {
@@ -30,58 +28,61 @@ const styles = stylex.create({
     top: 0,
     left: 0,
     width: '100%',
-    height: '100vh',
-    backgroundColor: colorVars['--color-white'],
+    height: '100dvh',
+    overflowY: 'auto',
+    backgroundColor: colorVars['--color-bgSurface'],
     zIndex: zIndexConsts.fullDeem,
   },
   inputArea: {
-    marginTop: '2.5rem',
+    marginTop: '2.4rem',
     paddingBlock: 0,
     paddingInline: '1.6rem',
+    // 하단 고정 CTA 높이만큼 비워 둔다
+    paddingBottom: '9.6rem',
   },
   iconList: {
     display: 'grid',
-    overflow: 'scroll',
-    gridTemplateColumns: 'repeat(4, 1fr)',
-    maxHeight: '40rem',
+    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+    gap: '0.4rem',
     marginTop: '0.8rem',
   },
-  iconInfo: {
-    height: '6rem',
+  iconButton: {
     display: 'flex',
-    justifyContent: 'center',
-    flexDirection: 'column',
     alignItems: 'center',
-    borderRadius: '8px',
+    justifyContent: 'center',
+    height: '6.4rem',
+    borderWidth: 0,
+    borderStyle: 'none',
+    borderRadius: '0.8rem',
+    backgroundColor: {
+      default: 'transparent',
+      ':hover': colorVars['--color-fillSubtle'],
+    },
+    cursor: 'pointer',
+    WebkitTapHighlightColor: 'transparent',
   },
-  iconInfoActive: {
-    backgroundColor: colorVars['--color-bgSecondary'],
-  },
-  iconInfoInactive: {
-    backgroundColor: colorVars['--color-white'],
+  iconButtonActive: {
+    backgroundColor: colorVars['--color-interactivePrimarySubtle'],
+    boxShadow: `inset 0 0 0 1px ${colorVars['--color-interactivePrimary']}`,
   },
   iconImg: {
-    width: '40px',
-    height: '40px',
+    width: '4rem',
+    height: '4rem',
   },
 });
 
 /**
- * 가계부 지출/수입 카테고리 작성 폼
+ * 카테고리 작성 폼(전체 화면) — 이름, 통계 포함 여부, 아이콘을 받아 저장한다
  * @component
  */
 export const CategorySaveForm = ({ type, onClose, isLoading, saveAccountBookCategory }: Props) => {
   const [categoryName, onChangeCategoryName, onReset] = useInput('');
-  const [useStatistic, setUseStatistic] = useState(TAB_LIST[0].type);
+  const [useStatistic, setUseStatistic] = useState(STATISTIC_ITEMS[0].value);
   const { accountBookCategoryImages } = useAccountBookCategoryImages();
   const [iconId, setIconId] = useState('');
   const { onToast } = useToast();
 
   const typeMsg = getCategoryMsg(type);
-
-  const handleStatisticToggleClick = (tab: ToggleTabItem) => {
-    setUseStatistic(tab.type);
-  };
 
   const onAddCategoryClick = () => {
     if (categoryName.length >= 20) {
@@ -98,43 +99,53 @@ export const CategorySaveForm = ({ type, onClose, isLoading, saveAccountBookCate
   };
 
   return (
-    <div {...stylex.props(styles.categorySave)}>
-      <Header title={`${typeMsg} 카테고리 작성`} onBackClick={onClose} />
+    <div role='dialog' aria-modal='true' aria-label={`${typeMsg} 카테고리 작성`} {...stylex.props(styles.categorySave)}>
+      <Header.Sub title={`${typeMsg} 카테고리 작성`} onBackClick={onClose} />
       <div {...stylex.props(styles.inputArea)}>
-        <BaseInput
+        <TextInput
           label={`${typeMsg} 카테고리`}
           placeholder={`추가하실 ${typeMsg} 카테고리를 작성해 주세요.`}
+          maxLength={20}
+          showCount
           value={categoryName}
           onChange={onChangeCategoryName}
           onClear={onReset}
         />
-        <Text variant='small1Regular' color='gray600' as='p' mb={16} mt={16}>
-          통계포함 유무
+        <Text variant='small1Regular' color='textSecondary' as='p' mb={8} mt={24}>
+          통계 포함 여부
         </Text>
-        <ToggleTab tabs={TAB_LIST} value={useStatistic} onChangeTab={handleStatisticToggleClick} />
-        <Text variant='small1Regular' color='gray600' as='p' mb={16} mt={24}>
+        <SegmentedControl
+          aria-label='통계 포함 여부'
+          items={STATISTIC_ITEMS}
+          value={useStatistic}
+          fill
+          onChange={setUseStatistic}
+        />
+        <Text variant='small1Regular' color='textSecondary' as='p' mb={8} mt={24}>
           아이콘
         </Text>
-        <section {...stylex.props(styles.iconList)}>
+        <section aria-label='아이콘 목록' {...stylex.props(styles.iconList)}>
           {accountBookCategoryImages.map(({ id, name, imageUrl }) => (
-            <div
-              key={name}
-              {...stylex.props(styles.iconInfo, iconId === id ? styles.iconInfoActive : styles.iconInfoInactive)}
+            <button
+              key={id}
+              type='button'
+              aria-label={name}
+              aria-pressed={iconId === id}
+              onClick={() => setIconId(id)}
+              {...stylex.props(styles.iconButton, iconId === id && styles.iconButtonActive)}
             >
-              <img src={imageUrl} alt={name} onClick={() => setIconId(id)} {...stylex.props(styles.iconImg)} />
-            </div>
+              <img src={imageUrl} alt='' {...stylex.props(styles.iconImg)} />
+            </button>
           ))}
         </section>
       </div>
-
-      <BottomFloatingButton
-        isShow
+      <FixedBottomCTA
         loading={isLoading}
         disabled={categoryName.length === 0 || iconId === ''}
         onClick={onAddCategoryClick}
       >
         추가하기
-      </BottomFloatingButton>
+      </FixedBottomCTA>
     </div>
   );
 };
