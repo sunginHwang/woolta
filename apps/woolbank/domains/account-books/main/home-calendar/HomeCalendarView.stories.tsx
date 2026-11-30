@@ -2,29 +2,25 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ISODate } from '@wds';
 import { useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
-import { type DayAmountMap, HomeCalendarView, type HomeCalendarViewProps, type WeekSpentMap } from './HomeCalendarView';
-
-const DAY_AMOUNTS: DayAmountMap = {
-  '2026-11-01': { expense: 4_703_505, income: 0 },
-  '2026-11-02': { expense: 59_400, income: 0 },
-  '2026-11-03': { expense: 54_000, income: 0 },
-  '2026-11-04': { expense: 96_250, income: 0 },
-  '2026-11-05': { expense: 34_749, income: 0 },
-  '2026-11-06': { expense: 12_000, income: 264_000 },
-  '2026-11-14': { expense: 54_000, income: 0 },
-};
+import { type DayAmountMap, HomeCalendarView, type HomeCalendarViewProps } from './HomeCalendarView';
 
 /**
- * 월요일 → 그 주 예산 사용액(서버 집계, 월~일 7일). 1주차(10/26~11/1)는 11/1 지출만,
- * 2주차는 셀 합 256,399원에서 정기지출 자동등록분 59,400원이 빠진 값 — 셀 합과 다른 게 정상이다.
+ * 셀 표시용 지출·수입과, 그중 예산에 잡히는 지출(spent).
+ * 11/2 는 정기지출 자동등록분이라 spent 0 — 2주차 합계는 셀 합 256,399원이 아니라 196,999원이 된다.
+ * 11/18 은 예산 제외 항목뿐이라 4주차는 셀에 금액이 보여도 합계 행이 없다.
  */
-const WEEK_SPENT: WeekSpentMap = {
-  '2026-10-26': 4_703_505,
-  '2026-11-02': 196_999,
-  '2026-11-09': 54_000,
+const DAY_AMOUNTS: DayAmountMap = {
+  '2026-11-01': { expense: 4_703_505, income: 0, spent: 4_703_505 },
+  '2026-11-02': { expense: 59_400, income: 0, spent: 0 },
+  '2026-11-03': { expense: 54_000, income: 0, spent: 54_000 },
+  '2026-11-04': { expense: 96_250, income: 0, spent: 96_250 },
+  '2026-11-05': { expense: 34_749, income: 0, spent: 34_749 },
+  '2026-11-06': { expense: 12_000, income: 264_000, spent: 12_000 },
+  '2026-11-14': { expense: 54_000, income: 0, spent: 54_000 },
+  '2026-11-18': { expense: 30_000, income: 0, spent: 0 },
 };
 
-type DemoProps = Pick<HomeCalendarViewProps, 'month' | 'today' | 'dayAmounts' | 'weekSpent'> & {
+type DemoProps = Pick<HomeCalendarViewProps, 'month' | 'today' | 'dayAmounts'> & {
   initialExpanded?: boolean;
   initialSelected?: ISODate;
 };
@@ -51,7 +47,7 @@ const meta: Meta<typeof Demo> = {
     layout: 'fullscreen',
     nextjs: { appDirectory: true, navigation: { pathname: '/' } },
   },
-  args: { month: '2026-11', today: '2026-11-07', dayAmounts: DAY_AMOUNTS, weekSpent: WEEK_SPENT },
+  args: { month: '2026-11', today: '2026-11-07', dayAmounts: DAY_AMOUNTS },
 };
 
 export default meta;
@@ -87,33 +83,17 @@ export const 펼침: Story = {
     // 월요일 시작 6행 중 예산 사용액이 있는 1·2·3주차에만 합계 행
     await expect(canvas.getAllByRole('note')).toHaveLength(3);
     await expect(canvas.getByText('1주차')).toBeInTheDocument();
-    // 1주차는 10/26(월)~11/1(일) — 서버가 준 주 사용액 그대로 (일~토였다면 11/1~7 합계)
+    // 1주차는 10/26(월)~11/1(일) — 이달 날짜인 11/1 만 합산된다 (일~토였다면 11/1~7 합계)
     await expect(canvas.getByText('−4,703,505원')).toBeInTheDocument();
     // 수입이 있는 주는 "수입 · 지출" 라벨이 함께, 없는 주는 금액만.
-    // 지출은 셀 합(−256,399원)이 아니라 예산 사용액 — 정기지출 자동등록분이 빠진다
+    // 지출은 셀 합(−256,399원)이 아니라 예산 사용액 — 11/2 정기지출 자동등록분이 빠진다
     await expect(canvas.getByText('+264,000원')).toBeInTheDocument();
     await expect(canvas.getByText('−196,999원')).toBeInTheDocument();
     await expect(canvas.queryByText('−256,399원')).not.toBeInTheDocument();
     await expect(canvas.getByText('−54,000원')).toBeInTheDocument();
-  },
-};
-
-export const 주_사용액_응답_전: Story = {
-  args: { initialExpanded: true, weekSpent: {} },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '서버의 주별 예산 사용액이 아직 없으면 합계 행을 그리지 않는다. 셀의 일별 금액은 이달 목록에서 바로 나온다.',
-      },
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(canvas.getAllByRole('gridcell').length).toBeGreaterThan(7);
-    await expect(canvas.getByText('−1.2만')).toBeInTheDocument();
-    await expect(canvas.queryAllByRole('note')).toHaveLength(0);
+    // 예산 제외 항목뿐인 4주차는 셀엔 금액이 보여도 합계 행이 없다 — 카드와 같은 규칙
+    await expect(canvas.getByText('−3만')).toBeInTheDocument();
+    await expect(canvas.queryByText('4주차')).not.toBeInTheDocument();
   },
 };
 

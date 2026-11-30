@@ -72,7 +72,6 @@ export {
   useSaveWeeklyBudgetMutation,
   useWeeklyBudget,
   useWeeklyBudgetUsage,
-  useWeeklyBudgetUsageByWeek,
 } from './_shared/hooks/useWeeklyBudget';
 export type { WeeklyBudgetUsage } from './_shared/hooks/weeklyBudgetApi';
 export {
@@ -101,7 +100,6 @@ export {
   MINUS_SIGN,
   parseWon,
   toIsoDate,
-  toWeekDateTime,
 } from './_shared/utils/format';
 // account-book-bulk feature
 export { AccountBookBulkUpload } from './account-book-bulk/AccountBookBulkUpload';

@@ -5,7 +5,7 @@ import { formatWeekLabel, formatWon } from '@woolta/woolbank-features';
 
 interface Props {
   weekIndex: number;
-  /** 그 주 예산 사용액 — 상단 주간 예산 카드와 같은 서버 집계 */
+  /** 그 주 예산 사용액 — 상단 주간 예산 카드와 같은 규칙(이달 목록 기준) */
   spent: number;
   /** 그 주 수입 합(이달 목록 기준) */
   income: number;
